@@ -32,6 +32,7 @@
         </select>
     </label>
     <button class="@(testing ? "primary" : "flat")" title="Type on the preview" aria-pressed="@testing" @onclick="() => testing = !testing"><Icon Name="keyboard" /> Test typing</button>
+    <button class="@(showQr ? "primary" : "flat")" title="Show the layout as QR codes for the phone" aria-pressed="@showQr" @onclick="() => showQr = !showQr"><Icon Name="ios_share" /> QR</button>
     <button class="@(showJson ? "primary" : "flat")" title="Show the layout as JSON" aria-pressed="@showJson" @onclick="ToggleJson"><Icon Name="data_object" /> JSON</button>
 </header>
 
@@ -58,6 +59,19 @@
             }
         </nav>
         <Keyboard Ed="Ed" Testing="testing" />
+        @if (showQr)
+        {
+            var codes = QrCodes();
+            <div class="qr">
+                <p class="muted">On the phone: keeb → Layouts → From QR pictures…, and pick a photo or screenshot of @(codes.Count == 1 ? "this code" : $"all {codes.Count} codes").@(Ed.Override is not null ? $" Encoded as an override of {Ed.BaseName}, so it needs fewer codes." : "")</p>
+                <div class="codes-grid">
+                    @for (int i = 0; i < codes.Count; i++)
+                    {
+                        <figure aria-label="QR code @(i + 1) of @codes.Count">@((MarkupString)codes[i])<figcaption>@(i + 1) of @codes.Count</figcaption></figure>
+                    }
+                </div>
+            </div>
+        }
         @if (showJson)
         {
             <div class="json">
@@ -83,7 +97,18 @@
 </footer>
 
 @code {
-    bool testing, showJson;
+    bool testing, showJson, showQr;
+
+    /// <summary>The layout's QR codes as SVG (Core.LayoutCode parts), smaller as an override when it can be one.</summary>
+    List<string> QrCodes()
+    {
+        var layout = Ed.Override ?? Ed.Layout;
+        return [.. LayoutCode.Encode(layout).Select(part =>
+        {
+            using var data = QRCoder.QRCodeGenerator.GenerateQrCode(part, QRCoder.QRCodeGenerator.ECCLevel.M);
+            return new QRCoder.SvgQRCode(data).GetGraphic(6); // 6 px per module: easy for a phone camera from a laptop screen
+        })];
+    }
     string json = "";
 
     protected override async Task OnInitializedAsync()

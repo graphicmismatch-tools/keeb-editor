@@ -15,6 +15,7 @@ A browser layout editor for [keeb](https://github.com/graphicmismatch-tools/keeb
 - **Test typing.** This runs the real keeb engine, including autocorrect, suggestions, composers and layer switching, so what you type here is what the phone does.
 - **Import from keyboard-layout-editor.com.** Open its Raw data (saved as a .txt) or downloaded JSON: widths and gaps carry over, legends become keys, and a top legend like `!` over `1` becomes a Shift override.
 - **Changes from the base.** For a layout started from a built-in, a list of what differs (layers and rows, accents, Shift overrides, extras), and **As override of …**, which downloads only those changes with `base` set, so fixes to the built-in still reach it on the phone.
+- **QR codes for the phone.** **QR** shows the layout as QR codes, all on one panel (as an override of its base when it can be, so fewer codes). On the phone, keeb → Layouts → From QR pictures… reads a photo or screenshot of them. Drawn with QRCoder (MIT).
 - **Safety net.** Undo/redo, a raw JSON view you can edit, an autosaved draft in the browser, and a warning whenever the layout wouldn't load on the phone.
 - **Getting it to the phone.** Download the `.json`, then on the phone go to keeb → Layouts → Import.
 

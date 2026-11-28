@@ -90,6 +90,14 @@ export default async function (page) {
   check((await page.textContent('section:has(h2:text("Changes from qwerty"))')).includes('Shift overrides: ,'), 'changes list the override');
   check(await page.locator('button:has-text("As override of qwerty")').count() === 1, 'override download offered');
 
+  // QR codes: drawn for the phone, as an override of qwerty (one code).
+  await page.click('button[title="Show the layout as QR codes for the phone"]');
+  await page.waitForSelector('.codes-grid figure svg', { timeout: 10000 });
+  const qrCount = await page.locator('.codes-grid figure').count();
+  check(qrCount >= 1 && (await page.textContent('.qr')).includes('override of qwerty'), `QR codes shown: ${qrCount}`);
+  await page.locator('.qr').screenshot({ path: 'editor-qr.png' });
+  await page.click('button[title="Show the layout as QR codes for the phone"]');
+
   // A keyboard-layout-editor.com file opens as a layout.
   await page.setInputFiles('input[type=file]', { name: 'kle.txt', mimeType: 'text/plain', buffer: Buffer.from('["!\\n1","Q",{w:2},"Backspace"],\n[{w:6},""]') });
   await page.waitForTimeout(500);

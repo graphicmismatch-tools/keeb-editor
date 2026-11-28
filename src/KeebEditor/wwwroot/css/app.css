@@ -115,3 +115,9 @@ footer { padding: 0 16px 24px; }
 #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px; background: var(--warn-bg); color: var(--warn); z-index: 10; }
 #blazor-error-ui .dismiss { cursor: pointer; float: right; }
 .code .icon { width: 22px; height: 22px; }
+
+/* QR codes: black on white whatever the theme, so phones can read them */
+.qr { margin: 12px 0; }
+.codes-grid { display: flex; flex-wrap: wrap; gap: 12px; background: #fff; padding: 12px; border-radius: 8px; }
+.codes-grid figure { margin: 0; color: #000; text-align: center; }
+.codes-grid svg { display: block; shape-rendering: crispEdges; } /* natural size: whole pixels per module */
