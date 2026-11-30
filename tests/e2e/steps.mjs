@@ -2,6 +2,8 @@
 export default async function (page) {
   const key = (label) => page.locator(`.kb .key[aria-label="${label}"]`).first();
   const json = async () => { await page.click('button[title="Show the layout as JSON"]'); const t = await page.inputValue('.json textarea', { timeout: 5000 }); await page.click('button[title="Show the layout as JSON"]'); return JSON.parse(t); };
+  // A row's letters, whether its keys are written as a string ("qwertyuiop") or as key objects.
+  const rowText = (row) => typeof row === 'string' ? row : (row.keys ?? []).map(k => typeof k === 'string' ? k : (k.tap?.text ?? '')).join('');
   const check = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('ok: ' + msg); };
 
   // Fresh start (the draft may hold an earlier session).
@@ -18,7 +20,7 @@ export default async function (page) {
   // Undo restores q.
   await page.click('button[title="Undo"]');
   l = await json();
-  check(JSON.stringify(l.layers[0].rows[0]).includes('qwertyuiop'), 'undo restored the row');
+  check(rowText(l.layers[0].rows[0]) === 'qwertyuiop', 'undo restored the row');
 
   // Drag w onto the right half of p.
   const from = await key('w').boundingBox(), to = await key('p').boundingBox();
@@ -29,8 +31,8 @@ export default async function (page) {
   await page.mouse.up();
   await page.waitForTimeout(300);
   l = await json();
-  const row0 = JSON.stringify(l.layers[0].rows[0]);
-  check(row0.includes('qertyuiopw'), 'drag moved w after p: ' + row0.slice(0, 60));
+  const row0 = rowText(l.layers[0].rows[0]);
+  check(row0 === 'qertyuiopw', 'drag moved w after p: ' + row0);
 
   // Key look and gestures: layout margin, a key's label size, circle and long flick land in the JSON.
   await page.fill('section:has(h2:text("Key look")) label:has-text("Margin") input', '5');
