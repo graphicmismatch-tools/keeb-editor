@@ -51,7 +51,7 @@
             </div>
             @if (k == Ed.Selected && !Testing)
             {
-                <div class="resize" draggable="true" title="Drag to change the width" aria-label="Resize @Describe(k)"
+                <div class="resize" draggable="true" @attributes="@(Hint.Of("resize"))" aria-label="Resize @Describe(k)"
                      @ondragstart="e => StartResize(e, k, geo.Unit)" @ondragstart:stopPropagation
                      @ondrag="e => Resizing(e, k)" @ondragend="() => Ed.EndResize(k)" @ondragend:stopPropagation
                      @onclick:stopPropagation></div>

@@ -2,7 +2,7 @@
 <div class="three">
     @foreach (var (name, get, put) in LabelScale.Parts)
     {
-        <label>@name <input type="number" step="0.1" min="@LabelScale.Min" max="@LabelScale.Max" placeholder="@Placeholder"
+        <label @attributes="@(Hint.Of("scale-" + name.ToLowerInvariant()))">@name <input type="number" step="0.1" min="@LabelScale.Min" max="@LabelScale.Max" placeholder="@Placeholder"
                             value="@(F(Value is null ? null : get(Value)))" @onchange="e => Ed.Change(() => Update(put, e))" /></label>
     }
 </div>

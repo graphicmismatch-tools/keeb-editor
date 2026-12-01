@@ -1,14 +1,11 @@
-@* VIA-style keycode palette (Keeb.Core.Keycodes): pick where the action goes, then click one. *@
+@* VIA-style keycode palette (Keeb.Core.Keycodes): pick where the action goes (or click into a field of the key), then
+   click one. Each action says what it does when held or hovered. *@
 @{ var groups = Keycodes.For(Ed.Layout); var current = groups.FirstOrDefault(g => g.Group == group); }
-<div class="palette">
+<div class="palette" @attributes="@(Hint.Of("palette"))">
     <div class="row gap wrap">
-        <label class="inline">Assign to
-            <select value="@Ed.Target" @onchange="e => Ed.Target = (string)e.Value!">
-                <option value="tap">Tap</option>
-                <option value="long">Long-press (add)</option>
-                <option value="hold">Hold (mod-tap)</option>
-                <option value="circle">Circle</option>
-                @foreach (var d in Enum.GetNames<FlickDir>()) { <option value="@d">Flick @d</option> }
+        <label class="inline" @attributes="@(Hint.Of("assign-to"))">Assign to
+            <select value="@Ed.Target" @onchange="e => { Ed.Target = (string)e.Value!; Ed.Select(Ed.Selected); }">
+                @foreach (var t in Targets) { <option value="@t">@Editor.TargetName(t)</option> }
             </select>
         </label>
         <div class="tabs" role="tablist">
@@ -18,18 +15,23 @@
             }
         </div>
     </div>
-    @if (Ed.Selected is null) { <p class="muted">Select a key on the keyboard, then pick what it should do.</p> }
+    @if (Ed.Selected is { } sel)
+    {
+        <p class="hint-line"><Icon Name="info" /> A click sets the <strong>@Editor.TargetName(Ed.Target).ToLowerInvariant()</strong> of the selected key (@Ed.Label(sel)).</p>
+    }
+    else { <p class="muted">Select a key on the keyboard, then pick what it should do.</p> }
     <div class="codes">
         @foreach (var a in current.Actions ?? [])
         {
-            <button class="code" title="@ActionSyntax.Format(a)" @onclick="() => Ed.Assign(a)">
+            var name = Ed.Label(a) is { Length: > 0 } n ? n : ActionSyntax.Format(a);
+            <button class="code" data-action="@ActionSyntax.Format(a)" @attributes="@(Hint.Of(name, a))" @onclick="() => Ed.Assign(a)">
                 <ActionView Ed="Ed" Action="a" />
                 @if (a is LayerAction l) { <small>@l.Mode</small> }
             </button>
         }
     </div>
     <div class="row gap">
-        <input class="mono grow" placeholder="Or type an action: @@macro:h|i|@@enter, @@key:F5, é …" @bind="custom" @onkeydown="EnterAssigns" />
+        <input class="mono grow" placeholder="Or type an action: @@macro:h|i|@@enter, @@key:F5, é …" @attributes="@(Hint.Of("custom-action"))" @bind="custom" @onkeydown="EnterAssigns" />
         <button class="flat" @onclick="AssignCustom">Assign</button>
     </div>
 </div>
@@ -38,6 +40,7 @@
     [Parameter, EditorRequired] public Editor Ed { get; set; } = null!;
     string group = "Basic";
     string custom = "";
+    static readonly string[] Targets = ["tap", "long", "hold", "circle", .. Enum.GetNames<FlickDir>()];
 
     void EnterAssigns(KeyboardEventArgs e) { if (e.Key == "Enter") AssignCustom(); }
 

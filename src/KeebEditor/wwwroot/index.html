@@ -23,7 +23,65 @@
             save(key, value) { try { localStorage.setItem(key, value); } catch { } },
             dark() { return matchMedia("(prefers-color-scheme: dark)").matches; },
             width(el) { return el.getBoundingClientRect().width; },
+            scrollTo(selector) { document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "nearest" }); },
+            // Keyboard shortcuts outside text fields: Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z, Delete, arrows, Esc.
+            shortcuts(dotnet) {
+                document.addEventListener("keydown", e => {
+                    const t = e.target;
+                    if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+                    const k = e.key, mod = e.ctrlKey || e.metaKey;
+                    const name = mod && k.toLowerCase() === "z" ? (e.shiftKey ? "redo" : "undo")
+                        : mod && k.toLowerCase() === "y" ? "redo"
+                        : !mod && (k === "Delete" || k === "Backspace") ? "delete"
+                        : !mod && k.startsWith("Arrow") ? k.slice(5).toLowerCase()
+                        : k === "Escape" ? "escape" : null;
+                    if (!name) return;
+                    e.preventDefault();
+                    dotnet.invokeMethodAsync("Shortcut", name);
+                });
+            },
         };
+        // Help: hold (long-press, or keep the mouse button down) on anything with data-help to see what it does.
+        (() => {
+            let timer = null, start = null, shown = false;
+            const bubble = document.createElement("div");
+            bubble.className = "help-bubble";
+            bubble.setAttribute("role", "tooltip");
+            bubble.hidden = true;
+            const hide = () => { bubble.hidden = true; };
+            const show = (el) => {
+                if (!bubble.isConnected) document.body.append(bubble);
+                bubble.innerHTML = "";
+                const b = document.createElement("strong"); b.textContent = el.dataset.helpTitle || "";
+                const p = document.createElement("span"); p.textContent = el.dataset.help;
+                bubble.append(b, p);
+                bubble.hidden = false;
+                const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);
+                bubble.style.width = w + "px";
+                bubble.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + "px";
+                const below = r.bottom + 8, h = bubble.offsetHeight;
+                bubble.style.top = (below + h < innerHeight ? below : Math.max(8, r.top - h - 8)) + "px";
+                shown = true;
+            };
+            document.addEventListener("pointerdown", e => {
+                hide();
+                const el = e.target.closest && e.target.closest("[data-help]");
+                if (!el) return;
+                start = [e.clientX, e.clientY];
+                clearTimeout(timer);
+                timer = setTimeout(() => { show(el); navigator.vibrate?.(15); }, 500);
+            }, true);
+            const cancel = () => { clearTimeout(timer); timer = null; };
+            document.addEventListener("pointermove", e => { if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) cancel(); }, true);
+            document.addEventListener("pointerup", cancel, true);
+            document.addEventListener("pointercancel", cancel, true);
+            document.addEventListener("dragstart", cancel, true);
+            // The press that showed the help doesn't also click (or open a menu on touch).
+            document.addEventListener("click", e => { if (shown) { shown = false; e.preventDefault(); e.stopPropagation(); } }, true);
+            document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("[data-help]")) e.preventDefault(); }, true);
+            document.addEventListener("keydown", e => { if (e.key === "Escape" && !bubble.hidden) { hide(); e.stopPropagation(); } }, true); // Esc closes the help first
+            addEventListener("scroll", hide, true);
+        })();
     </script>
 </head>
 <body>

@@ -114,7 +114,57 @@ public sealed class Editor
         return lines;
     }
 
-    public void Select(Key? key) { Selected = key; Error = null; Changed?.Invoke(); }
+    public void Select(Key? key)
+    {
+        if (key != Selected) Target = "tap"; // a new key: palette clicks set its tap until a field says otherwise
+        Selected = key;
+        Error = null;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Arrow keys: the next key left or right in the row, or the nearest one above or below.</summary>
+    public void SelectNeighbor(string dir)
+    {
+        var rows = Layer.Rows;
+        if (Selected is not { } key || LayoutEdit.Locate(Layer, key) is not var (row, i))
+        {
+            if (rows.FirstOrDefault(r => r.Keys.Count > 0) is { } first) Select(first.Keys[0]);
+            return;
+        }
+        int r = rows.IndexOf(row);
+        switch (dir)
+        {
+            case "left" when i > 0: Select(row.Keys[i - 1]); break;
+            case "right" when i < row.Keys.Count - 1: Select(row.Keys[i + 1]); break;
+            case "up" or "down":
+                int step = dir == "up" ? -1 : 1;
+                for (int to = r + step; to >= 0 && to < rows.Count; to += step)
+                {
+                    if (rows[to].Keys.Count == 0) continue;
+                    // The key whose middle is nearest this one's, rows centred as the keyboard draws them.
+                    float Mid(Row x, int k) => x.Keys.Take(k).Sum(q => q.Width) + x.Keys[k].Width / 2 - x.Keys.Sum(q => q.Width) / 2;
+                    float here = Mid(row, i);
+                    Select(rows[to].Keys[Enumerable.Range(0, rows[to].Keys.Count).MinBy(k => Math.Abs(Mid(rows[to], k) - here))]);
+                    return;
+                }
+                break;
+        }
+    }
+
+    /// <summary>The Delete key: removes the selected key and selects its neighbor.</summary>
+    public void DeleteSelected()
+    {
+        if (Selected is not { } key || LayoutEdit.Locate(Layer, key) is not var (row, i)) return;
+        Change(() => LayoutEdit.DeleteKey(Layer, key));
+        Selected = row.Keys.Count == 0 ? null : row.Keys[Math.Min(i, row.Keys.Count - 1)];
+        Changed?.Invoke();
+    }
+
+    /// <summary>Where palette clicks go, by name, for the Assign-to picker and the focused field.</summary>
+    public static string TargetName(string target) => target switch
+    {
+        "tap" => "Tap", "long" => "Long-press (add)", "hold" => "Hold (mod-tap)", "circle" => "Circle", _ => "Flick " + target,
+    };
 
     public void ShowLayer(string id) { LayerId = id; Selected = null; Changed?.Invoke(); }
 

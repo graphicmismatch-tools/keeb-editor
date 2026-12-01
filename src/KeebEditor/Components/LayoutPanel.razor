@@ -1,14 +1,14 @@
 @* Layout-wide settings: identity, layers, input method, accents, flick angles, combos, chords, leaders and own colors. *@
 @{ var L = Ed.Layout; }
 <section>
-    <h2>Layout</h2>
+    <h2 @attributes="@(Hint.Of("layout-section"))">Layout</h2>
     <div class="fields">
-        <label>Name <input value="@L.Name" @onchange="e => Set(e, s => L.Name = s)" /></label>
+        <label @attributes="@(Hint.Of("name"))">Name <input value="@L.Name" @onchange="e => Set(e, s => L.Name = s)" /></label>
         <div class="two">
-            <label>Language <input value="@L.Language" placeholder="en, de, ja…" @onchange="e => Set(e, s => L.Language = s)" /></label>
-            <label>Font <input value="@L.Font" placeholder="(system)" @onchange="e => Set(e, s => L.Font = s.Length == 0 ? null : s)" /></label>
+            <label @attributes="@(Hint.Of("language"))">Language <input value="@L.Language" placeholder="en, de, ja…" @onchange="e => Set(e, s => L.Language = s)" /></label>
+            <label @attributes="@(Hint.Of("font"))">Font <input value="@L.Font" placeholder="(system)" @onchange="e => Set(e, s => L.Font = s.Length == 0 ? null : s)" /></label>
         </div>
-        <label>Input method
+        <label @attributes="@(Hint.Of("composer"))">Input method
             <input class="mono" list="composers" value="@L.Composer" placeholder="(none)" @onchange="e => Set(e, s => L.Composer = s.Length == 0 ? null : s)" />
             <datalist id="composers">
                 @foreach (var c in Composers) { <option value="@c" /> }
@@ -18,20 +18,22 @@
 </section>
 
 <section>
-    <h2>Key look</h2>
+    <details class="fold" open="@(L.KeyMargin is not null || L.KeyPadding is not null || L.LabelScale is not null)">
+        <summary><h2 @attributes="@(Hint.Of("layout-look"))">Key look</h2></summary>
     <div class="fields">
         <p class="muted">For every key; a key's own values win. Blank = the phone's setting.</p>
         <div class="two">
-            <label>Margin <span class="muted">dp, around each key</span><input type="number" step="1" min="0" max="40" placeholder="@D.KeyMargin" value="@Inspector.Dp(L.KeyMargin)" @onchange="e => Set(e, s => L.KeyMargin = Inspector.ParseDp(s))" /></label>
-            <label>Padding <span class="muted">dp, inside each key</span><input type="number" step="1" min="0" max="40" placeholder="@D.KeyPadding" value="@Inspector.Dp(L.KeyPadding)" @onchange="e => Set(e, s => L.KeyPadding = Inspector.ParseDp(s))" /></label>
+            <label @attributes="@(Hint.Of("layout-margin"))">Margin <span class="muted">dp, around each key</span><input type="number" step="1" min="0" max="40" placeholder="@D.KeyMargin" value="@Inspector.Dp(L.KeyMargin)" @onchange="e => Set(e, s => L.KeyMargin = Inspector.ParseDp(s))" /></label>
+            <label @attributes="@(Hint.Of("layout-padding"))">Padding <span class="muted">dp, inside each key</span><input type="number" step="1" min="0" max="40" placeholder="@D.KeyPadding" value="@Inspector.Dp(L.KeyPadding)" @onchange="e => Set(e, s => L.KeyPadding = Inspector.ParseDp(s))" /></label>
         </div>
-        <span class="muted">Label sizes, × normal</span>
+        <span class="muted" @attributes="@(Hint.Of("layout-label-sizes"))">Label sizes, × normal</span>
         <Scales Ed="Ed" Value="L.LabelScale" Set="v => L.LabelScale = v" Placeholder="1" />
     </div>
+    </details>
 </section>
 
 <section>
-    <h2>Layers</h2>
+    <h2 @attributes="@(Hint.Of("layers"))">Layers</h2>
     <ul class="layers">
         @foreach (var layer in L.Layers)
         {
@@ -41,45 +43,47 @@
                 @if (id == L.Layers[0].Id) { <span class="muted">base</span> }
                 else
                 {
-                    <button class="iconbtn" title="Delete layer @id" @onclick="() => Ed.Change(() => { LayoutEdit.DeleteLayer(L, id); Ed.LayerId = L.Layers[0].Id; })" @onclick:stopPropagation><Icon Name="delete" /></button>
+                    <button class="iconbtn" aria-label="Delete layer @id" @attributes="@(Hint.Of("delete-layer"))" @onclick="() => Ed.Change(() => { LayoutEdit.DeleteLayer(L, id); Ed.LayerId = L.Layers[0].Id; })" @onclick:stopPropagation><Icon Name="delete" /></button>
                 }
             </li>
         }
     </ul>
     <div class="row gap">
         <input class="mono grow" placeholder="new layer id" @bind="newLayer" />
-        <button class="flat" @onclick="AddLayer">Add layer</button>
+        <button class="flat" @attributes="@(Hint.Of("add-layer"))" @onclick="AddLayer">Add layer</button>
     </div>
 </section>
 
 <section>
-    <h2>Typing extras</h2>
+    <details class="fold" open="@(L.Accents.Count + L.Shifted.Count + L.Combos.Count + L.Chords.Count + L.Leaders.Count > 0 || L.FlickZones is not null)">
+        <summary><h2 @attributes="@(Hint.Of("typing-extras"))">Typing extras</h2></summary>
     <div class="fields">
-        <label>Accents <span class="muted">(one per line: e=éèêë)</span>
+        <label @attributes="@(Hint.Of("accents"))">Accents <span class="muted">(one per line: e=éèêë)</span>
             <textarea rows="3" class="mono" @onchange="e => Set(e, s => L.Accents = s.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim().Split('=', 2)).Where(p => p.Length == 2 && p[0].Length > 0).ToDictionary(p => p[0], p => p[1]))" value="@(string.Join('\n', L.Accents.Select(kv => $"{kv.Key}={kv.Value}")))"></textarea>
         </label>
-        <label>Shift overrides <span class="muted">(one per line: what a key types with Shift instead of its capital, e.g. ,=;)</span>
+        <label @attributes="@(Hint.Of("shifted"))">Shift overrides <span class="muted">(one per line: what a key types with Shift instead of its capital, e.g. ,=;)</span>
             <textarea rows="2" class="mono" @onchange="e => Set(e, s => L.Shifted = s.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim().Split('=', 2)).Where(p => p.Length == 2 && p[0].Length > 0 && p[1].Length > 0).ToDictionary(p => p[0], p => p[1]))" value="@(string.Join('\n', L.Shifted.Select(kv => $"{kv.Key}={kv.Value}")))"></textarea>
         </label>
-        <label>Flick angles <span class="muted">(degrees, 0 = east, counter-clockwise; blank = 45° sectors)</span>
+        <label @attributes="@(Hint.Of("flick-angles"))">Flick angles <span class="muted">(degrees, 0 = east, counter-clockwise; blank = 45° sectors)</span>
             <input class="mono" placeholder="N=45-135 E=315-45 S=225-315 W=135-225" value="@ActionSyntax.FormatZones(L.FlickZones)" @onchange="e => Set(e, s => L.FlickZones = ActionSyntax.ParseZones(s))" />
         </label>
-        <label>Combos <span class="muted">(one per line: key ids + action [ms], e.g. j k = @@key:Esc 60)</span>
+        <label @attributes="@(Hint.Of("combos"))">Combos <span class="muted">(one per line: key ids + action [ms], e.g. j k = @@key:Esc 60)</span>
             <textarea rows="3" class="mono" @onchange="e => Set(e, s => L.Combos = ParseCombos(s))" value="@(string.Join('\n', L.Combos.Select(c => $"{string.Join(' ', c.Keys)} = {ActionSyntax.Format(c.Action)} {c.WindowMs}")))"></textarea>
         </label>
-        <label>Chords <span class="muted">(one per line: keys held together = action, e.g. d1 d2 = b; types when the last key lifts. Keys: @string.Join(' ', L.KeyNames))</span>
+        <label @attributes="@(Hint.Of("chords"))">Chords <span class="muted">(one per line: keys held together = action, e.g. d1 d2 = b; types when the last key lifts. Keys: @KeyNames())</span>
             <textarea rows="4" class="mono" placeholder="d1 d2 = b" value="@ActionSyntax.FormatChords(L.Chords)" @onchange="e => Set(e, s => L.Chords = ActionSyntax.ParseChords(s))"></textarea>
         </label>
-        <label>Leader sequences <span class="muted">(one per line: sequence = action, e.g. sig = — graphicmismatch)</span>
+        <label @attributes="@(Hint.Of("leaders"))">Leader sequences <span class="muted">(one per line: sequence = action, e.g. sig = — graphicmismatch)</span>
             <textarea rows="3" class="mono" @onchange="e => Set(e, s => L.Leaders = ParseLeaders(s))" value="@(string.Join('\n', L.Leaders.Select(l => $"{l.Sequence} = {ActionSyntax.Format(l.Action)}")))"></textarea>
         </label>
     </div>
+    </details>
 </section>
 
 @if (Ed.BaseName is { } baseName)
 {
     <section>
-        <h2>Changes from @baseName</h2>
+        <h2 @attributes="@(Hint.Of("changes"))">Changes from @baseName</h2>
         @if (Ed.Changes() is [_, ..] changes)
         {
             <ul class="checks">
@@ -91,11 +95,12 @@
 }
 
 <section>
-    <h2>Colors</h2>
+    <details class="fold" open="@(L.Theme is not null)">
+        <summary><h2 @attributes="@(Hint.Of("colors"))">Colors</h2></summary>
     @if (L.Theme is null)
     {
         <p class="muted">Follows the theme picked on the phone. Give the layout its own colors to keep them everywhere.</p>
-        <button class="flat" @onclick="() => Ed.Change(() => L.Theme = Ed.Theme.Clone())">Use own colors</button>
+        <button class="flat" @attributes="@(Hint.Of("own-colors"))" @onclick="() => Ed.Change(() => L.Theme = Ed.Theme.Clone())">Use own colors</button>
     }
     else
     {
@@ -107,20 +112,23 @@
                 <label class="color"><input type="color" value="@Rgb(value)" @onchange="e => Ed.Change(() => prop.SetValue(theme, Argb((string)e.Value!, value)))" />@prop.Name</label>
             }
         </div>
-        <ul class="checks">
+        <ul class="checks" @attributes="@(Hint.Of("contrast"))">
             @foreach (var (label, fg, bg, min) in Checks(theme))
             {
                 var ratio = Themes.Contrast(fg, bg);
                 <li class="@(ratio >= min ? "ok" : "warn")">@(ratio >= min ? "✓" : "⚠") @label @ratio.ToString("0.0"):1 <span class="muted">(aim for @min:1)</span></li>
             }
         </ul>
-        <button class="flat" @onclick="() => Ed.Change(() => L.Theme = null)">Follow the phone's theme instead</button>
+        <button class="flat" @attributes="@(Hint.Of("follow-theme"))" @onclick="() => Ed.Change(() => L.Theme = null)">Follow the phone's theme instead</button>
     }
+    </details>
 </section>
 
 @code {
     [Parameter, EditorRequired] public Editor Ed { get; set; } = null!;
     string newLayer = "";
+    /// <summary>The key names chords can use; a long list is cut short (all of them are in each key's Id or label).</summary>
+    string KeyNames() { var n = Ed.Layout.KeyNames.ToList(); return string.Join(' ', n.Take(40)) + (n.Count > 40 ? $" … {n.Count - 40} more" : ""); }
     static readonly Settings D = new(); // the phone's defaults
 
     static readonly string[] Composers =

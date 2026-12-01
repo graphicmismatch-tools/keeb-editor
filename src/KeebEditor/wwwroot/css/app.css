@@ -121,3 +121,31 @@ footer { padding: 0 16px 24px; }
 .codes-grid { display: flex; flex-wrap: wrap; gap: 12px; background: #fff; padding: 12px; border-radius: 8px; }
 .codes-grid figure { margin: 0; color: #000; text-align: center; }
 .codes-grid svg { display: block; shape-rendering: crispEdges; } /* natural size: whole pixels per module */
+
+/* Help: what a control does, shown when it's held down */
+.help-bubble { position: fixed; z-index: 50; background: var(--panel); color: var(--text); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .25); display: flex; flex-direction: column; gap: 4px; font-size: 14px; pointer-events: none; }
+.help-bubble strong { color: var(--accent); font-size: 13px; }
+[data-help] { -webkit-touch-callout: none; }
+.hint-line { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+
+/* Inspector sections */
+details.section { border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; }
+details.section[open] { padding-bottom: 10px; }
+details.section > summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--text); list-style: none; display: flex; align-items: center; gap: 6px; }
+details.section > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+details.section[open] > summary::before { transform: rotate(90deg); }
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > .fields { margin-top: 4px; }
+.field-row { display: flex; gap: 6px; align-items: end; }
+.field-row > label { flex: 1; min-width: 0; }
+.field-row > button { min-height: 34px; padding: 5px 10px; }
+.targeted { outline: 2px solid var(--accent); outline-offset: 1px; }
+.explain { font-size: 12px; color: var(--muted); margin-top: -4px; }
+.intro { background: var(--bg); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.intro ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.help-bubble[hidden] { display: none; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "▸"; color: var(--muted); margin-left: auto; transition: transform .15s; }
+details.fold[open] > summary::after { transform: rotate(90deg); }
+details.fold > summary h2 { margin: 18px 0 8px; }
