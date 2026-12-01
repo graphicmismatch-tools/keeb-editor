@@ -4,6 +4,8 @@
 
 A browser layout editor for [keeb](https://github.com/graphicmismatch-tools/keeb), the fully customizable on-screen keyboard, in the spirit of VIA for QMK. It runs anywhere a modern browser does (desktop or tablet) and needs no install.
 
+- **Help everywhere.** Hold down any button, label or palette action (a long-press on touch screens) for a short explanation of what it does; hovering shows it too. It's the same text as the phone's editor (`Keeb.Core.Help`).
+- **Easy to find your way.** A key's settings are in sections (Basics, Gestures, Look, Advanced, Keys and rows), with the ones it doesn't use folded, and so are the layout's. Click into a field (a flick direction, the long-press list, the circle) and the palette fills that field; the line above the palette says where a click will go. Keys: Ctrl+Z / Ctrl+Y to undo and redo, Delete to remove the selected key, arrow keys to move between keys, Esc to deselect.
 - **Visual editing.** Drag keys to reorder them, including across rows, and drag the selected key's right edge to change its width (in quarter-key steps). Click a key to edit its tap, label, width, long-press list, all 8 flick directions plus out-and-back, per-direction flick-and-back and long flicks, a circle action, flick angles, mod-tap or tap-dance behavior, and swipeability.
 - **Key look.** Margin, padding and label sizes (legend, flick characters, hint, popup, preview), for the whole layout or one key. The preview draws them the way the phone does.
 - **Keycode palette.** Pick actions VIA-style, grouped as Basic, Keys, Layers (MO/TG/TO/OSL for every layer), Editing (cut/copy/paste, undo/redo, word jumps, Caps Word, case toggle), Media, System (Repeat, dynamic macros, hide or switch keyboard) and Special. You can also type any action in keeb's short syntax (`@macro:h|i|@enter`).
@@ -22,7 +24,7 @@ A browser layout editor for [keeb](https://github.com/graphicmismatch-tools/keeb
 ## How it's built
 
 Blazor WebAssembly. All layout logic comes from keeb itself through the `keeb` git submodule, so the editor can never disagree with the keyboard about the format:
-- `Keeb.Core`: the layout model and JSON, geometry, action syntax, `LayoutEdit`, the keycode palette, themes and the test-typing engine.
+- `Keeb.Core`: the layout model and JSON, geometry, action syntax, `LayoutEdit`, the keycode palette, the help text, themes and the test-typing engine.
 - `Keeb.Render`: key icons (Material Symbols, Apache-2.0).
 
 The only JavaScript is about 15 lines in `wwwroot/index.html`, for file download, the localStorage draft and the system color scheme.
